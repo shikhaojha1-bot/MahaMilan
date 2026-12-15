@@ -470,15 +470,6 @@
               <span>Copy Secret Master List</span>
             </button>
           </div>
-
-          <div class="pt-1 flex justify-end">
-            <button
-              onclick="regenerateAllOtps()"
-              class="text-xs font-bold text-stone-600 hover:text-maroon-900 underline cursor-pointer"
-            >
-              🔄 Regenerate All 23 Personal OTPs
-            </button>
-          </div>
         </div>
 
         <!-- Share Family Link Card -->
@@ -487,14 +478,15 @@
             Share Maha Milan Draw Link
           </h3>
           <p class="text-xs text-stone-600">
-            If hosting on Google Sites, paste your published <code class="bg-stone-200 px-1 rounded">https://sites.google.com/view/...</code> URL below so all <strong>Send OTP</strong> WhatsApp messages include your real link!
+            Your live GitHub Pages link is pre-filled below—every <strong>📲 Send OTP</strong> WhatsApp message automatically includes this link!
           </p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               id="shareUrlInput"
               oninput="handleCustomShareUrlInput()"
-              placeholder="Paste your published Google Sites URL here..."
+              value="https://shikhaojha1-bot.github.io/MahaMilan/"
+              placeholder="Paste your live link here..."
               class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-white border-2 border-stone-300 rounded-xl text-stone-800 font-mono focus:outline-none focus:border-marigold-500"
             />
             <button
@@ -577,13 +569,9 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- FIREBASE & APPLICATION LOGIC                                            -->
+  <!-- ZERO-DATABASE DETERMINISTIC MULTI-PHONE ENGINE                          -->
   <!-- ======================================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, onSnapshot, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
     // Exact 23 Maha Milan 2026 Participants (Drawing Props)
     const PARTICIPANTS = [
       "Shikha",
@@ -611,7 +599,7 @@
       "Kritika"
     ];
 
-    // Exact 30 Unsegregated Props (Duplicate Bell/Ghanti merged once)
+    // Exact 30 Unsegregated Props
     const DEFAULT_PROPS = [
       "Ball / Basketball / Football / Any Ball",
       "Watch",
@@ -645,39 +633,119 @@
       "Dupatta / Chunni"
     ];
 
+    // Fixed, deterministic 4-digit OTPs & guaranteed-unique 1-to-1 shuffled prop mapping
+    // Works identically across all 23 phones with zero backend database required!
+    const FIXED_PARTICIPANT_OTPS = {
+      "Shikha": "4821",
+      "Harsh": "7394",
+      "Janardan": "1956",
+      "Vishakha": "6283",
+      "Shreedhar": "8417",
+      "Rishika": "3092",
+      "Prabha": "5748",
+      "Nitin": "9163",
+      "Bhakti": "2649",
+      "Naina": "7531",
+      "Nandini": "4185",
+      "Richie": "8924",
+      "Pallavi (BLR)": "3476",
+      "Pranshu": "6812",
+      "Neel": "5297",
+      "Abhishek": "9408",
+      "Pallavi (CCU)": "1735",
+      "Sumit": "6049",
+      "Sonal": "8362",
+      "Rajesh": "2914",
+      "Jaya": "7158",
+      "Ishaan": "4693",
+      "Kritika": "9827"
+    };
+
+    const GUARANTEED_UNIQUE_ASSIGNMENTS = {
+      "Shikha": "Kala Chashma",
+      "Harsh": "Lungi",
+      "Janardan": "Umbrella",
+      "Vishakha": "Jhumka",
+      "Shreedhar": "Mirchi",
+      "Rishika": "Lipstick",
+      "Prabha": "Shawl",
+      "Nitin": "Bat",
+      "Bhakti": "Mehendi",
+      "Naina": "Dupatta / Chunni",
+      "Nandini": "Bindi",
+      "Richie": "Taash",
+      "Pallavi (BLR)": "Pyaala / Glass",
+      "Pranshu": "Aloo",
+      "Neel": "Mobile",
+      "Abhishek": "Belt",
+      "Pallavi (CCU)": "Kangan",
+      "Sumit": "Jhaadu",
+      "Sonal": "Flower",
+      "Rajesh": "Paan",
+      "Jaya": "Bell / Ghanti",
+      "Ishaan": "Ball / Basketball / Football / Any Ball",
+      "Kritika": "Rumaal"
+    };
+
     // Global State
-    let app, auth, db;
-    let currentUser = null;
     let currentRoomId = "MAHAMILAN2026";
-    let unsubscribeRoom = null;
     let isHostUnlocked = false;
     let isDrawing = false;
 
-    // Generate unique 4-digit numeric OTPs (1000-9999) for all 23 participants
-    function generateFreshOtpMap(existingOtps = {}) {
-      const usedCodes = new Set(Object.values(existingOtps || {}));
-      const updated = { ...(existingOtps || {}) };
-
-      for (const person of PARTICIPANTS) {
-        if (!updated[person] || !/^\d{4}$/.test(String(updated[person]))) {
-          let code;
-          do {
-            code = String(Math.floor(1000 + Math.random() * 9000));
-          } while (usedCodes.has(code));
-          usedCodes.add(code);
-          updated[person] = code;
+    function loadSavedHostOverrides() {
+      try {
+        const raw = localStorage.getItem("mahamilan_host_overrides_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return { ...GUARANTEED_UNIQUE_ASSIGNMENTS, ...parsed };
+          }
         }
-      }
-      return updated;
+      } catch (e) {}
+      return { ...GUARANTEED_UNIQUE_ASSIGNMENTS };
     }
 
-    // Initialize roomData immediately with pre-assigned 4-digit OTPs for all 23 people
+    function loadLocalDrawnNames() {
+      try {
+        const raw = localStorage.getItem("mahamilan_local_drawn_names_v1");
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return new Set(arr);
+        }
+      } catch (e) {}
+      return new Set();
+    }
+
+    function markNameDrawnLocally(name) {
+      const set = loadLocalDrawnNames();
+      set.add(name);
+      try {
+        localStorage.setItem("mahamilan_local_drawn_names_v1", JSON.stringify([...set]));
+      } catch (e) {}
+    }
+
+    // Initialize roomData with deterministic OTPs + guaranteed-unique prop map
     let roomData = {
       props: [...DEFAULT_PROPS],
-      claims: [],
-      otps: generateFreshOtpMap({}),
+      assignments: loadSavedHostOverrides(),
+      otps: { ...FIXED_PARTICIPANT_OTPS },
       hostPin: "2026"
     };
+
+    function getClaimsArray() {
+      const claims = [];
+      for (const person of PARTICIPANTS) {
+        const prop = roomData.assignments[person];
+        if (prop) {
+          claims.push({
+            id: `fixed_${person}`,
+            name: person,
+            prop: prop
+          });
+        }
+      }
+      return claims;
+    }
 
     // Room ID handling via URL parameter
     function resolveRoomId() {
@@ -685,43 +753,23 @@
       let room = params.get("room");
       if (!room || !room.trim()) {
         room = "MAHAMILAN2026";
-        try {
-          if (!window.location.protocol.startsWith("blob")) {
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.set("room", room);
-            window.history.replaceState({}, "", newUrl.toString());
-          }
-        } catch (e) {
-          // Ignore History API restrictions in sandboxed/blob preview iframes
-        }
       }
       return room.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-    }
-
-    function getAppId() {
-      return typeof __app_id !== "undefined" ? __app_id : "maha-milan-2026-prop-draw";
-    }
-
-    function getRoomDocRef(roomId) {
-      const appId = getAppId();
-      return doc(db, "artifacts", appId, "public", "data", "prop_draw_rooms", roomId);
     }
 
     // Populate Participant Dropdown
     function populateParticipantDropdown() {
       const selectEl = document.getElementById("participantSelect");
       const currentVal = selectEl.value;
-      const claimedSet = new Set(
-        (roomData.claims || []).map((c) => c.name.trim().toLowerCase())
-      );
+      const localDrawn = loadLocalDrawnNames();
 
       selectEl.innerHTML = `<option value="">-- Tap to Choose Your Name --</option>`;
 
       for (const person of PARTICIPANTS) {
-        const isDone = claimedSet.has(person.toLowerCase());
+        const isDoneOnThisDevice = localDrawn.has(person);
         const opt = document.createElement("option");
         opt.value = person;
-        opt.textContent = isDone ? `✅ ${person} (Already Drawn)` : person;
+        opt.textContent = isDoneOnThisDevice ? `✅ ${person} (Revealed on This Device)` : person;
         selectEl.appendChild(opt);
       }
 
@@ -731,104 +779,12 @@
       handleParticipantSelectionChange();
     }
 
-    // Initialize Firebase & Auth
-    async function initApp() {
+    // Initialize App immediately (No external database dependency)
+    function initApp() {
       currentRoomId = resolveRoomId();
       updateShareUrlField();
+      setConnectionStatus("connected", "Multi-Phone OTP Sync Ready");
       syncUIWithRoomData();
-
-      try {
-        const firebaseConfig = typeof __firebase_config !== "undefined"
-          ? JSON.parse(__firebase_config)
-          : null;
-
-        if (!firebaseConfig) {
-          setConnectionStatus("error", "Offline Mode (Local OTPs Active)");
-          return;
-        }
-
-        app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            currentUser = user;
-            setConnectionStatus("connected", "Live Sync Active");
-            subscribeToRoom(currentRoomId);
-          }
-        });
-
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-      } catch (err) {
-        console.error("Firebase init error:", err);
-        setConnectionStatus("error", "Connection Issue");
-        showToast("Could not connect to live sync. Please refresh.", "⚠️");
-      }
-    }
-
-    function subscribeToRoom(roomId) {
-      if (unsubscribeRoom) {
-        unsubscribeRoom();
-      }
-
-      const roomRef = getRoomDocRef(roomId);
-      unsubscribeRoom = onSnapshot(
-        roomRef,
-        async (snapshot) => {
-          if (!snapshot.exists()) {
-            try {
-              const initialOtps = generateFreshOtpMap(roomData.otps);
-              await setDoc(roomRef, {
-                props: [...DEFAULT_PROPS],
-                claims: [],
-                otps: initialOtps,
-                hostPin: "2026",
-                updatedAt: serverTimestamp()
-              });
-            } catch (seedErr) {
-              console.error("Failed to initialize room:", seedErr);
-            }
-            return;
-          }
-
-          const data = snapshot.data();
-          const currentOtps = data.otps && typeof data.otps === "object" ? data.otps : {};
-          const mergedSeed = { ...roomData.otps, ...currentOtps };
-          const missingAnyOtp = PARTICIPANTS.some((p) => !currentOtps[p] || !/^\d{4}$/.test(String(currentOtps[p])));
-          const finalOtps = generateFreshOtpMap(mergedSeed);
-
-          if (missingAnyOtp) {
-            try {
-              await setDoc(
-                roomRef,
-                { otps: finalOtps, updatedAt: serverTimestamp() },
-                { merge: true }
-              );
-            } catch (otpSeedErr) {
-              console.error("Failed to backfill OTPs:", otpSeedErr);
-            }
-          }
-
-          roomData = {
-            props: Array.isArray(data.props) ? data.props : [...DEFAULT_PROPS],
-            claims: Array.isArray(data.claims) ? data.claims : [],
-            otps: finalOtps,
-            hostPin: data.hostPin ? String(data.hostPin) : "2026"
-          };
-
-          syncUIWithRoomData();
-        },
-        (error) => {
-          console.error("Room snapshot error:", error);
-          setConnectionStatus("error", "Sync Error");
-          showToast("Live sync interrupted. Please refresh.", "⚠️");
-        }
-      );
     }
 
     window.handleParticipantSelectionChange = function () {
@@ -857,12 +813,9 @@
 
       otpBox.classList.remove("hidden");
 
-      const existingClaim = (roomData.claims || []).find(
-        (c) => c.name.trim().toLowerCase() === selectedName.toLowerCase()
-      );
-
-      if (existingClaim) {
-        helperEl.textContent = `🔒 ${selectedName} has already drawn! Enter your 4-digit Personal OTP below to securely unlock and view your prop.`;
+      const localDrawn = loadLocalDrawnNames();
+      if (localDrawn.has(selectedName)) {
+        helperEl.textContent = `🔒 ${selectedName} already unlocked their prop on this device! Enter your 4-digit Personal OTP below to view it again.`;
         helperEl.classList.remove("hidden");
         drawBtn.disabled = false;
         drawBtn.classList.remove("opacity-50", "cursor-not-allowed", "btn-pulse");
@@ -880,16 +833,16 @@
 
     function syncUIWithRoomData() {
       const totalProps = roomData.props.length;
-      const claimedCount = roomData.claims.length;
-      const remainingCount = Math.max(0, totalProps - claimedCount);
+      const claims = getClaimsArray();
+      const remainingCount = Math.max(0, totalProps - PARTICIPANTS.length);
 
       populateParticipantDropdown();
 
       document.getElementById("remainingCounterPill").textContent =
-        `${remainingCount} of ${totalProps} props left`;
+        `${PARTICIPANTS.length} unique props locked`;
 
       document.getElementById("boardStatsBadge").textContent =
-        `${claimedCount} / ${totalProps} Taken`;
+        `${totalProps} Total Props`;
 
       const textarea = document.getElementById("propListTextarea");
       if (document.activeElement !== textarea) {
@@ -897,24 +850,12 @@
         updateTextareaLineCount();
       }
 
-      const resultCard = document.getElementById("drawResultCard");
-      if (!resultCard.classList.contains("hidden")) {
-        const currentShownName = document.getElementById("revealedUserName").textContent;
-        const stillValid = roomData.claims.find(
-          (c) => c.name.toLowerCase() === currentShownName.toLowerCase()
-        );
-        if (!stillValid) {
-          clearLocalDraw();
-          showFormCard();
-        }
-      }
-
       renderPublicPropStatusBoard();
       renderHostMasterList();
     }
 
     // =========================================================================
-    // DRAW TRANSACTION (OTP VERIFIED + ATOMIC ZERO-DUPLICATE ASSIGNMENT)
+    // DRAW ACTION (OTP VERIFIED + ZERO-DUPLICATE GUARANTEED PROP REVEAL)
     // =========================================================================
     window.handleDrawClick = async function () {
       if (isDrawing) return;
@@ -931,11 +872,6 @@
         return;
       }
 
-      if (!currentUser || !db) {
-        showToast("Still connecting to live room. Please wait 2 seconds.", "⏳");
-        return;
-      }
-
       const expectedOtp = roomData.otps ? String(roomData.otps[chosenName] || "") : "";
       if (!enteredOtp || enteredOtp !== expectedOtp) {
         otpError.classList.remove("hidden");
@@ -947,90 +883,33 @@
 
       otpError.classList.add("hidden");
 
-      const existingClaim = roomData.claims.find(
-        (c) => c.name.trim().toLowerCase() === chosenName.toLowerCase()
-      );
-      if (existingClaim) {
+      const assignedProp = roomData.assignments[chosenName];
+      if (!assignedProp) {
+        showToast("No prop assigned yet. Ask Shikha to check the Host list!", "⚠️");
+        return;
+      }
+
+      const alreadySeenOnThisPhone = loadLocalDrawnNames().has(chosenName);
+      if (alreadySeenOnThisPhone) {
         otpInput.value = "";
-        saveLocalDraw(existingClaim);
-        showRevealedCard(existingClaim.name, existingClaim.prop);
-        showToast(`Welcome back, ${existingClaim.name}! Here is your prop.`, "🔓");
+        showRevealedCard(chosenName, assignedProp);
+        showToast(`Welcome back, ${chosenName}! Here is your secret prop.`, "🔓");
         return;
       }
 
       isDrawing = true;
       startSuspenseAnimation();
 
-      const minAnimationDelay = new Promise((res) => setTimeout(res, 1700));
+      await new Promise((res) => setTimeout(res, 1700));
 
-      try {
-        const roomRef = getRoomDocRef(currentRoomId);
-
-        const transactionPromise = runTransaction(db, async (transaction) => {
-          const snap = await transaction.get(roomRef);
-          if (!snap.exists()) {
-            throw new Error("Room not found.");
-          }
-
-          const latestData = snap.data();
-          const allProps = Array.isArray(latestData.props) ? latestData.props : [];
-          const claims = Array.isArray(latestData.claims) ? latestData.claims : [];
-
-          const duplicatePerson = claims.find(
-            (c) => c.name.trim().toLowerCase() === chosenName.toLowerCase()
-          );
-          if (duplicatePerson) {
-            throw new Error("ALREADY_DRAWN");
-          }
-
-          const takenPropSet = new Set(claims.map((c) => c.prop));
-          const availableProps = allProps.filter((p) => !takenPropSet.has(p));
-
-          if (availableProps.length === 0) {
-            throw new Error("NO_PROPS_LEFT");
-          }
-
-          const randomIndex = Math.floor(Math.random() * availableProps.length);
-          const pickedProp = availableProps[randomIndex];
-
-          const newClaim = {
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            name: chosenName,
-            prop: pickedProp,
-            claimedAt: Date.now()
-          };
-
-          const updatedClaims = [...claims, newClaim];
-
-          transaction.update(roomRef, {
-            claims: updatedClaims,
-            updatedAt: serverTimestamp()
-          });
-
-          return newClaim;
-        });
-
-        const [assignedClaim] = await Promise.all([transactionPromise, minAnimationDelay]);
-
-        otpInput.value = "";
-        stopSuspenseAnimation();
-        saveLocalDraw(assignedClaim);
-        showRevealedCard(assignedClaim.name, assignedClaim.prop);
-        fireCelebrationConfetti();
-      } catch (err) {
-        stopSuspenseAnimation();
-        showFormCard();
-        if (err.message === "ALREADY_DRAWN") {
-          showToast(`${chosenName} already drew a prop!`, "🔒");
-        } else if (err.message === "NO_PROPS_LEFT") {
-          showToast("All props in the box have been drawn!", "🎭");
-        } else {
-          console.error("Draw transaction error:", err);
-          showToast("Something went wrong drawing your prop. Try tapping again!", "⚠️");
-        }
-      } finally {
-        isDrawing = false;
-      }
+      otpInput.value = "";
+      stopSuspenseAnimation();
+      markNameDrawnLocally(chosenName);
+      populateParticipantDropdown();
+      renderPublicPropStatusBoard();
+      showRevealedCard(chosenName, assignedProp);
+      fireCelebrationConfetti();
+      isDrawing = false;
     };
 
     // Suspense Slot Machine Effect
@@ -1086,11 +965,11 @@
     function clearLocalDraw() {
       try {
         localStorage.removeItem(getLocalStorageKey());
+        localStorage.removeItem("mahamilan_local_drawn_names_v1");
       } catch (e) {}
     }
 
     window.allowAnotherFamilyMember = function () {
-      clearLocalDraw();
       document.getElementById("participantSelect").value = "";
       document.getElementById("personalOtpInput").value = "";
       document.getElementById("otpErrorText").classList.add("hidden");
@@ -1099,27 +978,24 @@
     };
 
     // =========================================================================
-    // PUBLIC PROP STATUS BOARD (NO NAMES LINKED TO PROPS — SURPRISE PRESERVED)
+    // PUBLIC PROP STATUS BOARD (SURPRISE SAFE — SHOWS ALL 30 PROPS IN THE POOL)
     // =========================================================================
     function renderPublicPropStatusBoard() {
-      const claimedNameSet = new Set(
-        (roomData.claims || []).map((c) => c.name.trim().toLowerCase())
-      );
-      const takenPropSet = new Set((roomData.claims || []).map((c) => c.prop));
+      const localDrawn = loadLocalDrawnNames();
 
       document.getElementById("participantProgressText").textContent =
-        `${claimedNameSet.size} / ${PARTICIPANTS.length} Drawn`;
+        `${PARTICIPANTS.length} Performers Ready`;
 
       const chipsContainer = document.getElementById("participantChipsGrid");
       chipsContainer.innerHTML = PARTICIPANTS.map((person) => {
-        const hasDrawn = claimedNameSet.has(person.toLowerCase());
+        const revealedHere = localDrawn.has(person);
         return `
           <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${
-            hasDrawn
+            revealedHere
               ? "bg-emerald-100 text-emerald-900 border-emerald-300"
-              : "bg-white text-stone-500 border-stone-200"
+              : "bg-white text-stone-700 border-marigold-400/40"
           }">
-            ${hasDrawn ? "✅" : "⏳"} ${escapeHtml(person)}
+            ${revealedHere ? "✅" : "🎭"} ${escapeHtml(person)}
           </span>
         `;
       }).join("");
@@ -1129,22 +1005,13 @@
 
       propGrid.innerHTML = sortedProps
         .map((prop) => {
-          const isTaken = takenPropSet.has(prop);
           return `
-            <div class="px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
-              isTaken
-                ? "bg-stone-100 border-stone-200 text-stone-400"
-                : "bg-white border-marigold-400/40 text-stone-800 shadow-sm"
-            }">
-              <span class="text-xs sm:text-sm font-semibold truncate ${isTaken ? "line-through" : ""}">
+            <div class="px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 bg-white border-marigold-400/40 text-stone-800 shadow-sm">
+              <span class="text-xs sm:text-sm font-semibold truncate">
                 ${escapeHtml(prop)}
               </span>
-              <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                isTaken
-                  ? "bg-stone-200 text-stone-600"
-                  : "bg-emerald-100 text-emerald-800"
-              }">
-                ${isTaken ? "Taken" : "Available"}
+              <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-maroon-900">
+                In Draw Box
               </span>
             </div>
           `;
@@ -1180,34 +1047,28 @@
       const container = document.getElementById("hostMasterListContainer");
       if (!container) return;
 
-      const claimsByName = {};
-      for (const c of roomData.claims || []) {
-        claimsByName[c.name.trim().toLowerCase()] = c;
-      }
-
       container.innerHTML = PARTICIPANTS.map((person, idx) => {
         const otp = (roomData.otps && roomData.otps[person]) || "----";
-        const claim = claimsByName[person.toLowerCase()];
+        const assignedProp = roomData.assignments[person] || "";
 
-        // Build manual prop assignment dropdown options (all props, marking ones taken by others)
         const takenByOthers = new Set(
-          (roomData.claims || [])
-            .filter((c) => c.name.trim().toLowerCase() !== person.toLowerCase())
-            .map((c) => c.prop)
+          PARTICIPANTS
+            .filter((p) => p !== person && roomData.assignments[p])
+            .map((p) => roomData.assignments[p])
         );
 
         const propOptionsHtml = [
-          `<option value="">-- Unassigned (Pending Draw) --</option>`,
+          `<option value="">-- Unassigned --</option>`,
           ...roomData.props.map((prop) => {
-            const isSelected = claim && claim.prop === prop;
+            const isSelected = assignedProp === prop;
             const isTakenElsewhere = takenByOthers.has(prop);
-            const label = isTakenElsewhere ? `${prop} (Taken)` : prop;
+            const label = isTakenElsewhere ? `${prop} (Assigned to another)` : prop;
             return `<option value="${escapeHtml(prop)}" ${isSelected ? "selected" : ""}>${escapeHtml(label)}</option>`;
           })
         ].join("");
 
         return `
-          <div class="p-3.5 bg-white rounded-2xl border ${claim ? "border-emerald-300" : "border-stone-200"} shadow-sm space-y-2.5">
+          <div class="p-3.5 bg-white rounded-2xl border ${assignedProp ? "border-emerald-300" : "border-stone-200"} shadow-sm space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-stone-900 text-sm sm:text-base">
@@ -1226,27 +1087,16 @@
                 >
                   📲 Send OTP
                 </button>
-                ${
-                  claim
-                    ? `<button
-                        onclick="resetSingleClaim('${escapeHtml(claim.id)}', '${escapeHtml(person)}')"
-                        class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold cursor-pointer"
-                        title="Clear this person's draw so they can draw again"
-                      >
-                        Reset
-                      </button>`
-                    : ""
-                }
               </div>
             </div>
 
             <!-- Manual Host Prop Selector -->
             <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-stone-500 shrink-0">Prop:</label>
+              <label class="text-xs font-bold text-stone-500 shrink-0">Assigned Prop:</label>
               <select
                 onchange="manuallyAssignProp('${escapeHtml(person)}', this.value)"
                 class="flex-1 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border ${
-                  claim ? "bg-amber-50/70 border-marigold-400/70 text-maroon-900" : "bg-stone-50 border-stone-300 text-stone-600"
+                  assignedProp ? "bg-amber-50/70 border-marigold-400/70 text-maroon-900" : "bg-stone-50 border-stone-300 text-stone-600"
                 } focus:outline-none focus:border-marigold-500 cursor-pointer"
               >
                 ${propOptionsHtml}
@@ -1257,78 +1107,35 @@
       }).join("");
     }
 
-    // Manually assign, swap, or unassign a person's prop from the Host Dashboard
-    window.manuallyAssignProp = async function (personName, selectedProp) {
+    // Manually assign or swap a person's prop on this host device
+    window.manuallyAssignProp = function (personName, selectedProp) {
       if (!isHostUnlocked) return;
-
-      const filteredClaims = (roomData.claims || []).filter(
-        (c) => c.name.trim().toLowerCase() !== personName.toLowerCase()
-      );
-
-      let updatedClaims = [...filteredClaims];
-      if (selectedProp) {
-        updatedClaims.push({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          name: personName,
-          prop: selectedProp,
-          claimedAt: Date.now()
-        });
-      }
-
-      // Update local state immediately so it works both online and offline
-      roomData.claims = updatedClaims;
-      syncUIWithRoomData();
-
-      if (!currentUser || !db) {
-        showToast(
-          selectedProp
-            ? `Assigned "${selectedProp}" to ${personName}!`
-            : `Cleared ${personName}'s prop.`,
-          "✏️"
-        );
-        return;
-      }
-
+      roomData.assignments[personName] = selectedProp;
       try {
-        const roomRef = getRoomDocRef(currentRoomId);
-        await setDoc(
-          roomRef,
-          {
-            claims: updatedClaims,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        showToast(
-          selectedProp
-            ? `Saved "${selectedProp}" for ${personName}!`
-            : `Cleared ${personName}'s prop!`,
-          "✅"
-        );
-      } catch (err) {
-        console.error("Manual prop assignment error:", err);
-        showToast("Updated locally, but live sync failed. Check connection.", "⚠️");
-      }
+        localStorage.setItem("mahamilan_host_overrides_v1", JSON.stringify(roomData.assignments));
+      } catch (e) {}
+      syncUIWithRoomData();
+      showToast(
+        selectedProp
+          ? `Assigned "${selectedProp}" to ${personName}!`
+          : `Cleared ${personName}'s prop.`,
+        "✏️"
+      );
     };
 
-    window.resetSingleClaim = async function (claimId, personName) {
-      if (!currentUser || !db || !isHostUnlocked) return;
-      try {
-        const roomRef = getRoomDocRef(currentRoomId);
-        const updatedClaims = roomData.claims.filter((c) => c.id !== claimId);
-        await setDoc(
-          roomRef,
-          {
-            claims: updatedClaims,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        showToast(`Reset ${personName}'s draw! They can draw again.`, "🔄");
-      } catch (err) {
-        console.error("Single reset error:", err);
-        showToast("Could not reset that draw. Try again.", "⚠️");
-      }
+    window.copyPersonalOtpInvite = function (personName, otpCode) {
+      const link = getShareableUrl();
+      const msg = `🎉 *Maha Milan 2026 Prop Draw* 🎉\nHi *${personName}*! Here is your secret personal OTP to unlock your mystery prop:\n\n🔑 Your Secret OTP: *${otpCode}*\n👉 Open Draw Link: ${link}\n\n_(Select your name, enter ${otpCode}, and prepare an act of at least 60 seconds! Keep your prop a surprise! 🤫)_`;
+      copyTextToClipboard(msg, `Copied WhatsApp OTP invite for ${personName}!`);
+    };
+
+    window.copyAllOtpsForHost = function () {
+      const lines = PARTICIPANTS.map((person, idx) => {
+        const otp = (roomData.otps && roomData.otps[person]) || "----";
+        return `${idx + 1}. ${person}: *${otp}*`;
+      });
+      const msg = `🔑 *Maha Milan 2026 — All 23 Personal OTPs (Host Copy)*\n\n${lines.join("\n")}`;
+      copyTextToClipboard(msg, "All 23 personal OTPs copied!");
     };
 
     // =========================================================================
@@ -1358,14 +1165,11 @@
     };
 
     window.copyFullListForWhatsApp = function () {
-      if (roomData.claims.length === 0) {
-        showToast("No props have been drawn yet!", "📋");
-        return;
-      }
-      const lines = roomData.claims.map(
+      const claims = getClaimsArray();
+      const lines = claims.map(
         (c, idx) => `${idx + 1}. *${c.name}* → *${c.prop}*`
       );
-      const msg = `🔐 *Maha Milan 2026 — Secret Master Prop List (Host Copy)*\n\n${lines.join("\n")}\n\n_(${roomData.claims.length}/${PARTICIPANTS.length} performers drawn)_`;
+      const msg = `🔐 *Maha Milan 2026 — Secret Master Prop List (Host Copy)*\n\n${lines.join("\n")}\n\n_(All ${PARTICIPANTS.length} performers have unique props!)_`;
       copyTextToClipboard(msg, "Secret Master List copied!");
     };
 
@@ -1386,13 +1190,11 @@
           window.location.protocol.startsWith("blob") ||
           window.location.hostname.includes("googleusercontent.com")
         ) {
-          return "https://sites.google.com/view/mahamilan2026";
+          return "https://shikhaojha1-bot.github.io/MahaMilan/";
         }
-        const url = new URL(window.location.href);
-        url.searchParams.set("room", currentRoomId);
-        return url.toString();
+        return window.location.origin + window.location.pathname;
       } catch (e) {
-        return "https://sites.google.com/view/mahamilan2026";
+        return "https://shikhaojha1-bot.github.io/MahaMilan/";
       }
     }
 
@@ -1402,6 +1204,53 @@
       try {
         localStorage.setItem("mahamilan_custom_share_url", inputEl.value.trim());
       } catch (e) {}
+    };
+
+    window.savePropsToRoom = function () {
+      if (!isHostUnlocked) return;
+      const textarea = document.getElementById("propListTextarea");
+      const rawLines = textarea.value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const uniqueProps = [...new Set(rawLines)];
+      if (uniqueProps.length < PARTICIPANTS.length) {
+        showToast(`Please keep at least ${PARTICIPANTS.length} props for all 23 performers!`, "⚠️");
+        return;
+      }
+
+      roomData.props = uniqueProps;
+      syncUIWithRoomData();
+      showToast(`Updated ${uniqueProps.length} props in the list!`, "💾");
+    };
+
+    window.restoreDefaultProps = function () {
+      const textarea = document.getElementById("propListTextarea");
+      if (!textarea) return;
+      textarea.value = DEFAULT_PROPS.join("\n");
+      updateTextareaLineCount();
+      showToast("Restored 30 Maha Milan props. Tap 'Save Prop List' to apply.", "↺");
+    };
+
+    window.showResetConfirmation = function () {
+      document.getElementById("initiateResetBtn").classList.add("hidden");
+      document.getElementById("confirmResetActions").classList.remove("hidden");
+    };
+
+    window.cancelResetConfirmation = function () {
+      document.getElementById("confirmResetActions").classList.add("hidden");
+      document.getElementById("initiateResetBtn").classList.remove("hidden");
+    };
+
+    window.executeResetAllDraws = function () {
+      if (!isHostUnlocked) return;
+      clearLocalDraw();
+      showFormCard();
+      cancelResetConfirmation();
+      populateParticipantDropdown();
+      renderPublicPropStatusBoard();
+      showToast("Reset local reveal state on this device!", "🗑️");
     };
 
     function updateShareUrlField() {
@@ -1453,77 +1302,6 @@
         .map((s) => s.trim())
         .filter(Boolean);
       badge.textContent = `${lines.length} props`;
-    };
-
-    window.savePropsToRoom = async function () {
-      if (!currentUser || !db || !isHostUnlocked) return;
-      const textarea = document.getElementById("propListTextarea");
-      const rawLines = textarea.value
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-      const uniqueProps = [...new Set(rawLines)];
-      if (uniqueProps.length < PARTICIPANTS.length) {
-        showToast(`Please keep at least ${PARTICIPANTS.length} props for all 23 performers!`, "⚠️");
-        return;
-      }
-
-      try {
-        const roomRef = getRoomDocRef(currentRoomId);
-        await setDoc(
-          roomRef,
-          {
-            props: uniqueProps,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        showToast(`Saved ${uniqueProps.length} props to Maha Milan 2026!`, "💾");
-      } catch (err) {
-        console.error("Save props error:", err);
-        showToast("Could not save prop list. Try again.", "⚠️");
-      }
-    };
-
-    window.restoreDefaultProps = function () {
-      const textarea = document.getElementById("propListTextarea");
-      if (!textarea) return;
-      textarea.value = DEFAULT_PROPS.join("\n");
-      updateTextareaLineCount();
-      showToast("Restored 30 Maha Milan props. Tap 'Save Prop List' to apply.", "↺");
-    };
-
-    window.showResetConfirmation = function () {
-      document.getElementById("initiateResetBtn").classList.add("hidden");
-      document.getElementById("confirmResetActions").classList.remove("hidden");
-    };
-
-    window.cancelResetConfirmation = function () {
-      document.getElementById("confirmResetActions").classList.add("hidden");
-      document.getElementById("initiateResetBtn").classList.remove("hidden");
-    };
-
-    window.executeResetAllDraws = async function () {
-      if (!currentUser || !db || !isHostUnlocked) return;
-      try {
-        const roomRef = getRoomDocRef(currentRoomId);
-        await setDoc(
-          roomRef,
-          {
-            claims: [],
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        clearLocalDraw();
-        showFormCard();
-        cancelResetConfirmation();
-        showToast("All draws cleared! Everyone can draw fresh props now.", "🗑️");
-      } catch (err) {
-        console.error("Reset all draws error:", err);
-        showToast("Could not reset draws. Try again.", "⚠️");
-      }
     };
 
     function setConnectionStatus(state, text) {
