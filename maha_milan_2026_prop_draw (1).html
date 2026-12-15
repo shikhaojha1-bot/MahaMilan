@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maha Milan 2026 Prop Draw</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Cinzel (Sleek Party Formal Display Font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+          },
+          colors: {
+            maroon: {
+              800: '#6b1426',
+              900: '#4a0b18',
+              950: '#2d050e',
+            },
+            marigold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            cream: {
+              50: '#fffdf7',
+              100: '#fef7e4',
+              200: '#fdecc4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at top, #6b1426 0%, #2d050e 100%);
+      min-height: 100vh;
+    }
+
+    .gold-shimmer {
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 45%, #d97706 75%, #fbbf24 100%);
+    }
+
+    .card-shadow {
+      box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+      }
+      50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 14px rgba(245, 158, 11, 0);
+      }
+    }
+
+    .btn-pulse {
+      animation: pulseGlow 2.4s infinite;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .animate-pop {
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans text-stone-900 antialiased selection:bg-marigold-400 selection:text-maroon-950 pb-16">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
+    <div id="toastBox" class="bg-stone-900/95 text-cream-50 border border-marigold-400/50 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-medium">
+      <span id="toastIcon" class="text-lg">✨</span>
+      <span id="toastMessage" class="flex-1">Notification</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="pt-6 pb-4 px-4 text-center max-w-2xl mx-auto">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-marigold-400/30 text-cream-200 text-xs sm:text-sm font-medium mb-2.5">
+      <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+      <span id="connectionText">Connecting to Maha Milan Room...</span>
+    </div>
+
+    <h1 class="font-display text-3xl sm:text-5xl text-transparent bg-clip-text gold-shimmer tracking-wide drop-shadow">
+      Maha Milan 2026 Prop Draw
+    </h1>
+    <p class="text-cream-200/90 text-sm sm:text-base mt-1.5 max-w-lg mx-auto">
+      Pick your name, enter your secret OTP, draw 1 mystery prop, and perform for <strong class="text-marigold-400">at least 60 seconds</strong>!
+    </p>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="max-w-xl mx-auto px-4 mb-5">
+    <div class="grid grid-cols-3 gap-1.5 bg-maroon-950/80 p-1.5 rounded-2xl border border-marigold-400/20 backdrop-blur-sm">
+      <button id="tabBtnDraw" onclick="switchTab('draw')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-marigold-400 text-maroon-950 shadow cursor-pointer">
+        <span>🎲</span> <span>My Draw</span>
+      </button>
+      <button id="tabBtnBoard" onclick="switchTab('board')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-cream-200 hover:bg-white/10 cursor-pointer">
+        <span>📋</span> <span>Prop Status</span>
+      </button>
+      <button id="tabBtnHost" onclick="switchTab('host')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 text-cream-200 hover:bg-white/10 cursor-pointer">
+        <span>🔐</span> <span>Host &amp; OTPs</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="max-w-xl mx-auto px-4">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: MY DRAW                                                        -->
+    <!-- ===================================================================== -->
+    <section id="tabDraw" class="space-y-5">
+
+      <!-- State A: Ready to Draw -->
+      <div id="drawFormCard" class="bg-cream-50 rounded-3xl p-6 sm:p-8 card-shadow border-2 border-marigold-400/40">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-maroon-800 bg-marigold-400/25 px-3 py-1 rounded-full">
+            Maha Milan 2026
+          </span>
+          <span id="remainingCounterPill" class="text-xs sm:text-sm font-semibold text-stone-600">
+            Loading props...
+          </span>
+        </div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-maroon-900 mb-2">
+          Select Your Name
+        </h2>
+        <p class="text-stone-600 text-base mb-5">
+          Choose your name and enter your personal 4-digit OTP (shared by Shikha) to draw or view your secret prop!
+        </p>
+
+        <div class="space-y-4">
+          <div>
+            <label for="participantSelect" class="block text-sm font-bold text-stone-700 mb-1.5">
+              Performer Name (23 Family Members)
+            </label>
+            <div class="relative">
+              <select
+                id="participantSelect"
+                onchange="handleParticipantSelectionChange()"
+                class="w-full px-4 py-3.5 text-lg font-semibold bg-white border-2 border-stone-300 rounded-2xl focus:outline-none focus:border-marigold-500 focus:ring-4 focus:ring-marigold-400/25 transition appearance-none cursor-pointer"
+              >
+                <option value="">-- Tap to Choose Your Name --</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-stone-500 font-bold">
+                ▼
+              </div>
+            </div>
+            <p id="selectedNameHelper" class="hidden mt-2 text-xs sm:text-sm text-amber-900 bg-amber-100/90 border border-amber-300 rounded-xl px-3.5 py-2.5 font-medium"></p>
+          </div>
+
+          <!-- Per-Person 4-Digit OTP Input Gate -->
+          <div id="personalOtpBox" class="hidden animate-pop">
+            <label for="personalOtpInput" class="block text-sm font-bold text-stone-700 mb-1.5">
+              Enter Your 4-Digit Personal OTP
+            </label>
+            <input
+              type="password"
+              id="personalOtpInput"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="• • • •"
+              class="w-full px-4 py-3.5 text-center text-2xl font-mono font-bold tracking-[0.45em] bg-white border-2 border-stone-300 rounded-2xl focus:outline-none focus:border-marigold-500 focus:ring-4 focus:ring-marigold-400/25 transition"
+            />
+            <p id="otpErrorText" class="hidden mt-2 text-xs sm:text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2 font-semibold">
+              Incorrect OTP! Ask Shikha for your 4-digit Maha Milan OTP.
+            </p>
+          </div>
+
+          <button
+            id="drawActionBtn"
+            onclick="handleDrawClick()"
+            class="w-full py-4 px-6 rounded-2xl gold-shimmer text-maroon-950 font-extrabold text-lg sm:text-xl shadow-xl hover:brightness-105 active:scale-[0.98] transition-all btn-pulse flex items-center justify-center gap-2.5 cursor-pointer"
+          >
+            <span id="drawActionBtnIcon" class="text-2xl">🎁</span>
+            <span id="drawActionBtnLabel">Tap to Draw Your Mystery Prop!</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-stone-500 text-center mt-4">
+          🔐 Protected by your personal 4-digit OTP so nobody else can peek or draw for you!
+        </p>
+      </div>
+
+      <!-- State B: Suspense Shuffle Animation -->
+      <div id="drawSuspenseCard" class="hidden bg-cream-50 rounded-3xl p-8 card-shadow border-2 border-marigold-400 text-center">
+        <div class="inline-block px-4 py-1.5 rounded-full bg-maroon-900 text-marigold-400 text-xs font-bold uppercase tracking-widest mb-4">
+          Shuffling the Prop Box...
+        </div>
+        <div class="my-6 py-8 px-4 rounded-2xl bg-maroon-950 border-2 border-marigold-400/50 shadow-inner">
+          <p id="slotMachineText" class="font-display text-3xl sm:text-4xl text-marigold-400 tracking-wide">
+            ✨ Kala Chashma ✨
+          </p>
+        </div>
+        <p class="text-stone-600 font-medium animate-pulse">
+          Locking in your secret prop...
+        </p>
+      </div>
+
+      <!-- State C: Revealed Prop Card -->
+      <div id="drawResultCard" class="hidden bg-cream-50 rounded-3xl p-6 sm:p-8 card-shadow border-2 border-marigold-500 animate-pop">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+            <span>✅</span> Secret Prop Locked
+          </span>
+          <span class="text-xs font-semibold text-stone-500">Keep it a surprise! 🤫</span>
+        </div>
+
+        <p class="text-stone-600 text-base font-medium">
+          Performer: <strong id="revealedUserName" class="text-maroon-900 text-lg">Name</strong>
+        </p>
+
+        <!-- Big Prop Reveal Box -->
+        <div class="my-4 p-6 sm:p-7 rounded-2xl bg-gradient-to-br from-maroon-900 to-maroon-950 text-center border-2 border-marigold-400 shadow-lg relative overflow-hidden">
+          <p class="text-xs uppercase tracking-[0.2em] text-marigold-400/90 font-bold mb-1.5">
+            Your Maha Milan 2026 Prop Is
+          </p>
+          <h3 id="revealedPropTitle" class="font-display text-3xl sm:text-5xl text-white leading-tight drop-shadow">
+            Prop Name
+          </h3>
+        </div>
+
+        <!-- 30-60 Second Performance Ideas -->
+        <div class="bg-cream-100/90 rounded-2xl p-4 sm:p-5 border border-marigold-400/30 mb-5">
+          <h4 class="text-sm font-extrabold uppercase tracking-wider text-maroon-900 mb-3 flex items-center gap-1.5">
+            <span>🎬</span> 30–60 Second Performance Ideas:
+          </h4>
+          <ul class="space-y-2 text-sm text-stone-700">
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">📺 TV Ad:</span>
+              <span>Pitch or sell your prop like a hilarious dramatic commercial.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">💃 Song &amp; Dance:</span>
+              <span>Sing or dance to a Bollywood hit featuring or inspired by this prop.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">📖 Atmakatha:</span>
+              <span>Speak in first person as the prop telling its dramatic life story!</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">🤪 Go Crazy:</span>
+              <span>Mimicry, dialogue, magic trick, or pure freestyle madness!</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2.5">
+          <button
+            onclick="copyMyResultForWhatsApp()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+        <!-- 60+ Second Performance Ideas -->
+        <div class="bg-cream-100/90 rounded-2xl p-4 sm:p-5 border border-marigold-400/30 mb-5">
+          <h4 class="text-sm font-extrabold uppercase tracking-wider text-maroon-900 mb-3 flex items-center gap-1.5">
+            <span>🎬</span> At Least 60-Second Performance Ideas:
+          </h4>
+          <ul class="space-y-2 text-sm text-stone-700">
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">📺 TV Ad:</span>
+              <span>Pitch or sell your prop like a hilarious dramatic commercial.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">💃 Song &amp; Dance:</span>
+              <span>Sing or dance to a Bollywood hit featuring or inspired by this prop.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">📖 Atmakatha:</span>
+              <span>Speak in first person as the prop telling its dramatic life story!</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-marigold-600">🤪 Go Crazy:</span>
+              <span>Mimicry, dialogue, magic trick, or pure freestyle madness!</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-2.5">
+          <button
+            onclick="copyMyResultForWhatsApp()"
+            class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Save / Copy My Prop (Private Note)</span>
+          </button>
+
+          <button
+            onclick="allowAnotherFamilyMember()"
+            class="w-full py-3 px-4 rounded-2xl bg-stone-200/80 hover:bg-stone-300/80 text-stone-700 font-semibold text-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>🔒</span>
+            <span>Lock Prop Card / Switch Performer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kids Free-Hand Spotlight Card -->
+      <div class="bg-maroon-950/85 rounded-3xl p-5 border border-marigold-400/35 text-cream-100 shadow-lg">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xl">🌟</span>
+          <h3 class="font-display text-xl text-marigold-400 tracking-wide">
+            Kids Free-Hand Star Performers (No Prop Needed!)
+          </h3>
+        </div>
+        <p class="text-xs sm:text-sm text-cream-200/90 mb-3">
+          Our 6 young stars have a free hand to sing, dance, act, or perform whatever they wish!
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-full bg-marigold-400/20 border border-marigold-400/40 text-marigold-300 text-xs sm:text-sm font-bold">Aashmann</span>
+          <span class="px-3 py-1 rounded-full bg-marigold-400/20 border border-marigold-400/40 text-marigold-300 text-xs sm:text-sm font-bold">Aarna</span>
+          <span class="px-3 py-1 rounded-full bg-marigold-400/20 border border-marigold-400/40 text-marigold-300 text-xs sm:text-sm font-bold">Dhruv</span>
+          <span class="px-3 py-1 rounded-full bg-marigold-400/20 border border-marigold-400/40 text-marigold-300 text-xs sm:text-sm font-bold">Navya</span>
+          <span class="px-3 py-1 rounded-full bg-marigold-400/20 border border-marigold-400/40 text-marigold-300 text-xs sm:text-sm font-bold">Shivi</span>
+          <span class="px-3 py-1 rounded-full bg-marigold-400/20 border border-marigold-400/40 text-marigold-300 text-xs sm:text-sm font-bold">Sanvi</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PUBLIC PROP STATUS (SURPRISE SAFE — NO NAMES MATCHED TO PROPS) -->
+    <!-- ===================================================================== -->
+    <section id="tabBoard" class="hidden space-y-5">
+      <div class="bg-cream-50 rounded-3xl p-6 sm:p-7 card-shadow border-2 border-marigold-400/40">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-maroon-900">
+              Live Prop Status
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+              See which props are taken vs. still available—who got what stays a surprise! 🤫
+            </p>
+          </div>
+          <span id="boardStatsBadge" class="px-3.5 py-1.5 rounded-full bg-maroon-900 text-marigold-400 text-xs sm:text-sm font-bold">
+            0 / 30 Taken
+          </span>
+        </div>
+
+        <!-- Participant Completion Bar -->
+        <div class="bg-cream-100 rounded-2xl p-4 border border-marigold-400/30 mb-5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-maroon-900 mb-2">
+            <span>Performer Check-In Progress</span>
+            <span id="participantProgressText">0 / 23 Drawn</span>
+          </div>
+          <div id="participantChipsGrid" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically with Name + check/hourglass only -->
+          </div>
+        </div>
+
+        <!-- Alphabetical Pool of Props (Taken vs Available) -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-stone-500 mb-2.5">
+            All 30 Props (Alphabetical Order)
+          </h3>
+          <div id="propStatusGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[48vh] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: HOST REVEAL, OTP DIRECTORY & SETUP (PIN PROTECTED)             -->
+    <!-- ===================================================================== -->
+    <section id="tabHost" class="hidden space-y-5">
+
+      <!-- Locked PIN Gate -->
+      <div id="hostPinGateCard" class="bg-cream-50 rounded-3xl p-6 sm:p-8 card-shadow border-2 border-marigold-400/50 text-center">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-maroon-900 text-marigold-400 flex items-center justify-center text-2xl shadow">
+          🔐
+        </div>
+        <h2 class="font-display text-2xl font-bold text-maroon-900">Host OTPs, Reveal &amp; Setup</h2>
+        <p class="text-stone-600 text-sm sm:text-base mt-1.5 max-w-sm mx-auto">
+          Enter the 4-digit Host PIN to share personal OTPs, view who picked which prop, or manage the prop pool.
+        </p>
+
+        <div class="max-w-xs mx-auto mt-5 space-y-3">
+          <input
+            type="password"
+            id="hostPinInput"
+            inputmode="numeric"
+            maxlength="8"
+            placeholder="Enter Host PIN (Default: 2026)"
+            class="w-full px-4 py-3 text-center text-xl font-mono tracking-widest bg-white border-2 border-stone-300 rounded-2xl focus:outline-none focus:border-marigold-500"
+          />
+          <button
+            onclick="unlockHostPanel()"
+            class="w-full py-3.5 px-5 rounded-2xl gold-shimmer text-maroon-950 font-extrabold text-base shadow-md hover:brightness-105 transition cursor-pointer"
+          >
+            🔓 Unlock Host Dashboard
+          </button>
+        </div>
+      </div>
+
+      <!-- Unlocked Host Dashboard -->
+      <div id="hostUnlockedContent" class="hidden space-y-5">
+
+        <!-- Secret Master Directory (Personal OTPs + Drawn Props) -->
+        <div class="bg-cream-50 rounded-3xl p-5 sm:p-7 card-shadow border-2 border-marigold-500 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                Unlocked for Host
+              </span>
+              <h2 class="font-display text-2xl font-bold text-maroon-900 mt-1">
+                Master OTP &amp; Prop Directory
+              </h2>
+            </div>
+            <button
+              onclick="lockHostPanel()"
+              class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold cursor-pointer"
+            >
+              🔒 Lock
+            </button>
+          </div>
+
+          <p class="text-xs sm:text-sm text-stone-600">
+            Tap <strong>📲 Send OTP</strong> to copy a personal WhatsApp invite, or use the dropdown on any row to <strong>manually assign/change</strong> their prop anytime.
+          </p>
+
+          <!-- Full 23-Person OTP & Prop Table -->
+          <div id="hostMasterListContainer" class="space-y-2.5 max-h-[56vh] overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Bulk Host Copy & OTP Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+            <button
+              onclick="copyAllOtpsForHost()"
+              class="py-3 px-4 rounded-2xl bg-maroon-900 hover:bg-maroon-800 text-cream-50 font-bold text-sm shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>🔑</span>
+              <span>Copy All Personal OTPs</span>
+            </button>
+            <button
+              onclick="copyFullListForWhatsApp()"
+              class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>📋</span>
+              <span>Copy Secret Master List</span>
+            </button>
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button
+              onclick="regenerateAllOtps()"
+              class="text-xs font-bold text-stone-600 hover:text-maroon-900 underline cursor-pointer"
+            >
+              🔄 Regenerate All 23 Personal OTPs
+            </button>
+          </div>
+        </div>
+
+        <!-- Share Family Link Card -->
+        <div class="bg-cream-50 rounded-3xl p-6 card-shadow border-2 border-marigold-400/40 space-y-3">
+          <h3 class="font-display text-xl font-bold text-maroon-900">
+            Share Maha Milan Draw Link
+          </h3>
+          <p class="text-xs text-stone-600">
+            If hosting on Google Sites, paste your published <code class="bg-stone-200 px-1 rounded">https://sites.google.com/view/...</code> URL below so all <strong>Send OTP</strong> WhatsApp messages include your real link!
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              id="shareUrlInput"
+              oninput="handleCustomShareUrlInput()"
+              placeholder="Paste your published Google Sites URL here..."
+              class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm bg-white border-2 border-stone-300 rounded-xl text-stone-800 font-mono focus:outline-none focus:border-marigold-500"
+            />
+            <button
+              onclick="copyShareLink()"
+              class="px-4 py-2.5 rounded-xl bg-maroon-900 hover:bg-maroon-800 text-cream-50 font-bold text-sm transition shrink-0 cursor-pointer"
+            >
+              🔗 Copy Family Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Edit Prop List Card -->
+        <div class="bg-cream-50 rounded-3xl p-6 card-shadow border-2 border-marigold-400/40 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-bold text-maroon-900">
+              Manage Prop List (One Per Line)
+            </h3>
+            <span id="textareaLineCount" class="text-xs font-bold text-maroon-800 bg-marigold-400/25 px-2.5 py-1 rounded-full">
+              30 props
+            </span>
+          </div>
+
+          <textarea
+            id="propListTextarea"
+            rows="9"
+            oninput="updateTextareaLineCount()"
+            class="w-full p-3.5 text-sm bg-white border-2 border-stone-300 rounded-2xl focus:outline-none focus:border-marigold-500 font-medium leading-relaxed"
+            placeholder="Enter one prop per line..."
+          ></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              onclick="savePropsToRoom()"
+              class="py-3 px-4 rounded-xl gold-shimmer text-maroon-950 font-extrabold text-sm shadow hover:brightness-105 transition cursor-pointer"
+            >
+              💾 Save Prop List
+            </button>
+            <button
+              onclick="restoreDefaultProps()"
+              class="py-3 px-4 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm transition cursor-pointer"
+            >
+              ↺ Restore Maha Milan 30 Props
+            </button>
+          </div>
+
+          <!-- Reset All Draws -->
+          <div class="pt-4 border-t border-stone-200">
+            <div id="resetConfirmBox" class="bg-red-50 border border-red-200 rounded-2xl p-4">
+              <p class="text-xs sm:text-sm text-red-900 font-semibold mb-2.5">
+                Need to wipe all drawn props and start fresh? (Keeps personal OTPs intact)
+              </p>
+              <button
+                id="initiateResetBtn"
+                onclick="showResetConfirmation()"
+                class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition cursor-pointer"
+              >
+                🗑️ Reset All Draws
+              </button>
+              <div id="confirmResetActions" class="hidden flex gap-2 mt-2">
+                <button
+                  onclick="executeResetAllDraws()"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-extrabold text-xs sm:text-sm cursor-pointer"
+                >
+                  Yes, Clear All Draws
+                </button>
+                <button
+                  onclick="cancelResetConfirmation()"
+                  class="flex-1 py-2.5 px-3 rounded-xl bg-stone-300 hover:bg-stone-400 text-stone-800 font-bold text-xs sm:text-sm cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- FIREBASE & APPLICATION LOGIC                                            -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, onSnapshot, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Exact 23 Maha Milan 2026 Participants (Drawing Props)
+    const PARTICIPANTS = [
+      "Shikha",
+      "Harsh",
+      "Janardan",
+      "Vishakha",
+      "Shreedhar",
+      "Rishika",
+      "Prabha",
+      "Nitin",
+      "Bhakti",
+      "Naina",
+      "Nandini",
+      "Richie",
+      "Pallavi (BLR)",
+      "Pranshu",
+      "Neel",
+      "Abhishek",
+      "Pallavi (CCU)",
+      "Sumit",
+      "Sonal",
+      "Rajesh",
+      "Jaya",
+      "Ishaan",
+      "Kritika"
+    ];
+
+    // Exact 30 Unsegregated Props (Duplicate Bell/Ghanti merged once)
+    const DEFAULT_PROPS = [
+      "Ball / Basketball / Football / Any Ball",
+      "Watch",
+      "Bat",
+      "Jhumka",
+      "Kangan",
+      "Umbrella",
+      "Bindi",
+      "Belt",
+      "Kala Chashma",
+      "Lipstick",
+      "Rumaal",
+      "Sabun",
+      "Mehendi",
+      "Aloo",
+      "Comb",
+      "Bottle",
+      "Flower",
+      "Mirchi",
+      "Bell / Ghanti",
+      "Book / Copy",
+      "Taash",
+      "Pyaala / Glass",
+      "Jhaadu",
+      "Shawl",
+      "Sindoor",
+      "Towel",
+      "Paan",
+      "Mobile",
+      "Lungi",
+      "Dupatta / Chunni"
+    ];
+
+    // Global State
+    let app, auth, db;
+    let currentUser = null;
+    let currentRoomId = "MAHAMILAN2026";
+    let unsubscribeRoom = null;
+    let isHostUnlocked = false;
+    let isDrawing = false;
+
+    // Generate unique 4-digit numeric OTPs (1000-9999) for all 23 participants
+    function generateFreshOtpMap(existingOtps = {}) {
+      const usedCodes = new Set(Object.values(existingOtps || {}));
+      const updated = { ...(existingOtps || {}) };
+
+      for (const person of PARTICIPANTS) {
+        if (!updated[person] || !/^\d{4}$/.test(String(updated[person]))) {
+          let code;
+          do {
+            code = String(Math.floor(1000 + Math.random() * 9000));
+          } while (usedCodes.has(code));
+          usedCodes.add(code);
+          updated[person] = code;
+        }
+      }
+      return updated;
+    }
+
+    // Initialize roomData immediately with pre-assigned 4-digit OTPs for all 23 people
+    let roomData = {
+      props: [...DEFAULT_PROPS],
+      claims: [],
+      otps: generateFreshOtpMap({}),
+      hostPin: "2026"
+    };
+
+    // Room ID handling via URL parameter
+    function resolveRoomId() {
+      const params = new URLSearchParams(window.location.search);
+      let room = params.get("room");
+      if (!room || !room.trim()) {
+        room = "MAHAMILAN2026";
+        try {
+          if (!window.location.protocol.startsWith("blob")) {
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set("room", room);
+            window.history.replaceState({}, "", newUrl.toString());
+          }
+        } catch (e) {
+          // Ignore History API restrictions in sandboxed/blob preview iframes
+        }
+      }
+      return room.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+
+    function getAppId() {
+      return typeof __app_id !== "undefined" ? __app_id : "maha-milan-2026-prop-draw";
+    }
+
+    function getRoomDocRef(roomId) {
+      const appId = getAppId();
+      return doc(db, "artifacts", appId, "public", "data", "prop_draw_rooms", roomId);
+    }
+
+    // Populate Participant Dropdown
+    function populateParticipantDropdown() {
+      const selectEl = document.getElementById("participantSelect");
+      const currentVal = selectEl.value;
+      const claimedSet = new Set(
+        (roomData.claims || []).map((c) => c.name.trim().toLowerCase())
+      );
+
+      selectEl.innerHTML = `<option value="">-- Tap to Choose Your Name --</option>`;
+
+      for (const person of PARTICIPANTS) {
+        const isDone = claimedSet.has(person.toLowerCase());
+        const opt = document.createElement("option");
+        opt.value = person;
+        opt.textContent = isDone ? `✅ ${person} (Already Drawn)` : person;
+        selectEl.appendChild(opt);
+      }
+
+      if (currentVal) {
+        selectEl.value = currentVal;
+      }
+      handleParticipantSelectionChange();
+    }
+
+    // Initialize Firebase & Auth
+    async function initApp() {
+      currentRoomId = resolveRoomId();
+      updateShareUrlField();
+      syncUIWithRoomData();
+
+      try {
+        const firebaseConfig = typeof __firebase_config !== "undefined"
+          ? JSON.parse(__firebase_config)
+          : null;
+
+        if (!firebaseConfig) {
+          setConnectionStatus("error", "Offline Mode (Local OTPs Active)");
+          return;
+        }
+
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            setConnectionStatus("connected", "Live Sync Active");
+            subscribeToRoom(currentRoomId);
+          }
+        });
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        setConnectionStatus("error", "Connection Issue");
+        showToast("Could not connect to live sync. Please refresh.", "⚠️");
+      }
+    }
+
+    function subscribeToRoom(roomId) {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+      }
+
+      const roomRef = getRoomDocRef(roomId);
+      unsubscribeRoom = onSnapshot(
+        roomRef,
+        async (snapshot) => {
+          if (!snapshot.exists()) {
+            try {
+              const initialOtps = generateFreshOtpMap(roomData.otps);
+              await setDoc(roomRef, {
+                props: [...DEFAULT_PROPS],
+                claims: [],
+                otps: initialOtps,
+                hostPin: "2026",
+                updatedAt: serverTimestamp()
+              });
+            } catch (seedErr) {
+              console.error("Failed to initialize room:", seedErr);
+            }
+            return;
+          }
+
+          const data = snapshot.data();
+          const currentOtps = data.otps && typeof data.otps === "object" ? data.otps : {};
+          const mergedSeed = { ...roomData.otps, ...currentOtps };
+          const missingAnyOtp = PARTICIPANTS.some((p) => !currentOtps[p] || !/^\d{4}$/.test(String(currentOtps[p])));
+          const finalOtps = generateFreshOtpMap(mergedSeed);
+
+          if (missingAnyOtp) {
+            try {
+              await setDoc(
+                roomRef,
+                { otps: finalOtps, updatedAt: serverTimestamp() },
+                { merge: true }
+              );
+            } catch (otpSeedErr) {
+              console.error("Failed to backfill OTPs:", otpSeedErr);
+            }
+          }
+
+          roomData = {
+            props: Array.isArray(data.props) ? data.props : [...DEFAULT_PROPS],
+            claims: Array.isArray(data.claims) ? data.claims : [],
+            otps: finalOtps,
+            hostPin: data.hostPin ? String(data.hostPin) : "2026"
+          };
+
+          syncUIWithRoomData();
+        },
+        (error) => {
+          console.error("Room snapshot error:", error);
+          setConnectionStatus("error", "Sync Error");
+          showToast("Live sync interrupted. Please refresh.", "⚠️");
+        }
+      );
+    }
+
+    window.handleParticipantSelectionChange = function () {
+      const selectedName = document.getElementById("participantSelect").value;
+      const helperEl = document.getElementById("selectedNameHelper");
+      const otpBox = document.getElementById("personalOtpBox");
+      const otpInput = document.getElementById("personalOtpInput");
+      const otpError = document.getElementById("otpErrorText");
+      const drawBtn = document.getElementById("drawActionBtn");
+      const drawBtnIcon = document.getElementById("drawActionBtnIcon");
+      const drawBtnLabel = document.getElementById("drawActionBtnLabel");
+
+      otpError.classList.add("hidden");
+
+      if (!selectedName) {
+        helperEl.classList.add("hidden");
+        otpBox.classList.add("hidden");
+        otpInput.value = "";
+        drawBtn.disabled = false;
+        drawBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        drawBtn.classList.add("btn-pulse");
+        drawBtnIcon.textContent = "🎁";
+        drawBtnLabel.textContent = "Tap to Draw Your Mystery Prop!";
+        return;
+      }
+
+      otpBox.classList.remove("hidden");
+
+      const existingClaim = (roomData.claims || []).find(
+        (c) => c.name.trim().toLowerCase() === selectedName.toLowerCase()
+      );
+
+      if (existingClaim) {
+        helperEl.textContent = `🔒 ${selectedName} has already drawn! Enter your 4-digit Personal OTP below to securely unlock and view your prop.`;
+        helperEl.classList.remove("hidden");
+        drawBtn.disabled = false;
+        drawBtn.classList.remove("opacity-50", "cursor-not-allowed", "btn-pulse");
+        drawBtnIcon.textContent = "🔓";
+        drawBtnLabel.textContent = "Verify OTP & View My Prop";
+      } else {
+        helperEl.classList.add("hidden");
+        drawBtn.disabled = false;
+        drawBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        drawBtn.classList.add("btn-pulse");
+        drawBtnIcon.textContent = "🎁";
+        drawBtnLabel.textContent = "Verify OTP & Draw My Prop!";
+      }
+    };
+
+    function syncUIWithRoomData() {
+      const totalProps = roomData.props.length;
+      const claimedCount = roomData.claims.length;
+      const remainingCount = Math.max(0, totalProps - claimedCount);
+
+      populateParticipantDropdown();
+
+      document.getElementById("remainingCounterPill").textContent =
+        `${remainingCount} of ${totalProps} props left`;
+
+      document.getElementById("boardStatsBadge").textContent =
+        `${claimedCount} / ${totalProps} Taken`;
+
+      const textarea = document.getElementById("propListTextarea");
+      if (document.activeElement !== textarea) {
+        textarea.value = roomData.props.join("\n");
+        updateTextareaLineCount();
+      }
+
+      const resultCard = document.getElementById("drawResultCard");
+      if (!resultCard.classList.contains("hidden")) {
+        const currentShownName = document.getElementById("revealedUserName").textContent;
+        const stillValid = roomData.claims.find(
+          (c) => c.name.toLowerCase() === currentShownName.toLowerCase()
+        );
+        if (!stillValid) {
+          clearLocalDraw();
+          showFormCard();
+        }
+      }
+
+      renderPublicPropStatusBoard();
+      renderHostMasterList();
+    }
+
+    // =========================================================================
+    // DRAW TRANSACTION (OTP VERIFIED + ATOMIC ZERO-DUPLICATE ASSIGNMENT)
+    // =========================================================================
+    window.handleDrawClick = async function () {
+      if (isDrawing) return;
+
+      const selectEl = document.getElementById("participantSelect");
+      const chosenName = selectEl.value.trim();
+      const otpInput = document.getElementById("personalOtpInput");
+      const otpError = document.getElementById("otpErrorText");
+      const enteredOtp = otpInput.value.trim();
+
+      if (!chosenName) {
+        showToast("Please select your name from the list first!", "👆");
+        selectEl.focus();
+        return;
+      }
+
+      if (!currentUser || !db) {
+        showToast("Still connecting to live room. Please wait 2 seconds.", "⏳");
+        return;
+      }
+
+      const expectedOtp = roomData.otps ? String(roomData.otps[chosenName] || "") : "";
+      if (!enteredOtp || enteredOtp !== expectedOtp) {
+        otpError.classList.remove("hidden");
+        showToast("Incorrect OTP! Ask Shikha for your 4-digit Maha Milan OTP.", "❌");
+        otpInput.focus();
+        otpInput.select();
+        return;
+      }
+
+      otpError.classList.add("hidden");
+
+      const existingClaim = roomData.claims.find(
+        (c) => c.name.trim().toLowerCase() === chosenName.toLowerCase()
+      );
+      if (existingClaim) {
+        otpInput.value = "";
+        saveLocalDraw(existingClaim);
+        showRevealedCard(existingClaim.name, existingClaim.prop);
+        showToast(`Welcome back, ${existingClaim.name}! Here is your prop.`, "🔓");
+        return;
+      }
+
+      isDrawing = true;
+      startSuspenseAnimation();
+
+      const minAnimationDelay = new Promise((res) => setTimeout(res, 1700));
+
+      try {
+        const roomRef = getRoomDocRef(currentRoomId);
+
+        const transactionPromise = runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) {
+            throw new Error("Room not found.");
+          }
+
+          const latestData = snap.data();
+          const allProps = Array.isArray(latestData.props) ? latestData.props : [];
+          const claims = Array.isArray(latestData.claims) ? latestData.claims : [];
+
+          const duplicatePerson = claims.find(
+            (c) => c.name.trim().toLowerCase() === chosenName.toLowerCase()
+          );
+          if (duplicatePerson) {
+            throw new Error("ALREADY_DRAWN");
+          }
+
+          const takenPropSet = new Set(claims.map((c) => c.prop));
+          const availableProps = allProps.filter((p) => !takenPropSet.has(p));
+
+          if (availableProps.length === 0) {
+            throw new Error("NO_PROPS_LEFT");
+          }
+
+          const randomIndex = Math.floor(Math.random() * availableProps.length);
+          const pickedProp = availableProps[randomIndex];
+
+          const newClaim = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: chosenName,
+            prop: pickedProp,
+            claimedAt: Date.now()
+          };
+
+          const updatedClaims = [...claims, newClaim];
+
+          transaction.update(roomRef, {
+            claims: updatedClaims,
+            updatedAt: serverTimestamp()
+          });
+
+          return newClaim;
+        });
+
+        const [assignedClaim] = await Promise.all([transactionPromise, minAnimationDelay]);
+
+        otpInput.value = "";
+        stopSuspenseAnimation();
+        saveLocalDraw(assignedClaim);
+        showRevealedCard(assignedClaim.name, assignedClaim.prop);
+        fireCelebrationConfetti();
+      } catch (err) {
+        stopSuspenseAnimation();
+        showFormCard();
+        if (err.message === "ALREADY_DRAWN") {
+          showToast(`${chosenName} already drew a prop!`, "🔒");
+        } else if (err.message === "NO_PROPS_LEFT") {
+          showToast("All props in the box have been drawn!", "🎭");
+        } else {
+          console.error("Draw transaction error:", err);
+          showToast("Something went wrong drawing your prop. Try tapping again!", "⚠️");
+        }
+      } finally {
+        isDrawing = false;
+      }
+    };
+
+    // Suspense Slot Machine Effect
+    let slotInterval = null;
+    function startSuspenseAnimation() {
+      document.getElementById("drawFormCard").classList.add("hidden");
+      document.getElementById("drawResultCard").classList.add("hidden");
+      document.getElementById("drawSuspenseCard").classList.remove("hidden");
+
+      const pool = roomData.props.length > 0 ? roomData.props : DEFAULT_PROPS;
+      const slotEl = document.getElementById("slotMachineText");
+      let i = 0;
+
+      slotInterval = setInterval(() => {
+        const sample = pool[i % pool.length];
+        slotEl.textContent = `✨ ${sample} ✨`;
+        i++;
+      }, 95);
+    }
+
+    function stopSuspenseAnimation() {
+      if (slotInterval) {
+        clearInterval(slotInterval);
+        slotInterval = null;
+      }
+      document.getElementById("drawSuspenseCard").classList.add("hidden");
+    }
+
+    function showFormCard() {
+      document.getElementById("drawSuspenseCard").classList.add("hidden");
+      document.getElementById("drawResultCard").classList.add("hidden");
+      document.getElementById("drawFormCard").classList.remove("hidden");
+    }
+
+    function showRevealedCard(userName, propName) {
+      document.getElementById("drawFormCard").classList.add("hidden");
+      document.getElementById("drawSuspenseCard").classList.add("hidden");
+      document.getElementById("revealedUserName").textContent = userName;
+      document.getElementById("revealedPropTitle").textContent = propName;
+      document.getElementById("drawResultCard").classList.remove("hidden");
+    }
+
+    function getLocalStorageKey() {
+      return `mahamilan_draw_${currentRoomId}`;
+    }
+
+    function saveLocalDraw(claim) {
+      try {
+        localStorage.setItem(getLocalStorageKey(), JSON.stringify(claim));
+      } catch (e) {}
+    }
+
+    function clearLocalDraw() {
+      try {
+        localStorage.removeItem(getLocalStorageKey());
+      } catch (e) {}
+    }
+
+    window.allowAnotherFamilyMember = function () {
+      clearLocalDraw();
+      document.getElementById("participantSelect").value = "";
+      document.getElementById("personalOtpInput").value = "";
+      document.getElementById("otpErrorText").classList.add("hidden");
+      handleParticipantSelectionChange();
+      showFormCard();
+    };
+
+    // =========================================================================
+    // PUBLIC PROP STATUS BOARD (NO NAMES LINKED TO PROPS — SURPRISE PRESERVED)
+    // =========================================================================
+    function renderPublicPropStatusBoard() {
+      const claimedNameSet = new Set(
+        (roomData.claims || []).map((c) => c.name.trim().toLowerCase())
+      );
+      const takenPropSet = new Set((roomData.claims || []).map((c) => c.prop));
+
+      document.getElementById("participantProgressText").textContent =
+        `${claimedNameSet.size} / ${PARTICIPANTS.length} Drawn`;
+
+      const chipsContainer = document.getElementById("participantChipsGrid");
+      chipsContainer.innerHTML = PARTICIPANTS.map((person) => {
+        const hasDrawn = claimedNameSet.has(person.toLowerCase());
+        return `
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${
+            hasDrawn
+              ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+              : "bg-white text-stone-500 border-stone-200"
+          }">
+            ${hasDrawn ? "✅" : "⏳"} ${escapeHtml(person)}
+          </span>
+        `;
+      }).join("");
+
+      const sortedProps = [...roomData.props].sort((a, b) => a.localeCompare(b));
+      const propGrid = document.getElementById("propStatusGrid");
+
+      propGrid.innerHTML = sortedProps
+        .map((prop) => {
+          const isTaken = takenPropSet.has(prop);
+          return `
+            <div class="px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+              isTaken
+                ? "bg-stone-100 border-stone-200 text-stone-400"
+                : "bg-white border-marigold-400/40 text-stone-800 shadow-sm"
+            }">
+              <span class="text-xs sm:text-sm font-semibold truncate ${isTaken ? "line-through" : ""}">
+                ${escapeHtml(prop)}
+              </span>
+              <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                isTaken
+                  ? "bg-stone-200 text-stone-600"
+                  : "bg-emerald-100 text-emerald-800"
+              }">
+                ${isTaken ? "Taken" : "Available"}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // =========================================================================
+    // HOST REVEAL, OTP DIRECTORY & SETUP (PIN PROTECTED)
+    // =========================================================================
+    window.unlockHostPanel = function () {
+      const entered = document.getElementById("hostPinInput").value.trim();
+      const expected = roomData.hostPin || "2026";
+      if (entered === expected) {
+        isHostUnlocked = true;
+        document.getElementById("hostPinGateCard").classList.add("hidden");
+        document.getElementById("hostUnlockedContent").classList.remove("hidden");
+        renderHostMasterList();
+        showToast("Host Dashboard Unlocked!", "🔓");
+      } else {
+        showToast("Incorrect Host PIN! Default PIN is 2026.", "❌");
+      }
+    };
+
+    window.lockHostPanel = function () {
+      isHostUnlocked = false;
+      document.getElementById("hostPinInput").value = "";
+      document.getElementById("hostUnlockedContent").classList.add("hidden");
+      document.getElementById("hostPinGateCard").classList.remove("hidden");
+    };
+
+    function renderHostMasterList() {
+      const container = document.getElementById("hostMasterListContainer");
+      if (!container) return;
+
+      const claimsByName = {};
+      for (const c of roomData.claims || []) {
+        claimsByName[c.name.trim().toLowerCase()] = c;
+      }
+
+      container.innerHTML = PARTICIPANTS.map((person, idx) => {
+        const otp = (roomData.otps && roomData.otps[person]) || "----";
+        const claim = claimsByName[person.toLowerCase()];
+
+        // Build manual prop assignment dropdown options (all props, marking ones taken by others)
+        const takenByOthers = new Set(
+          (roomData.claims || [])
+            .filter((c) => c.name.trim().toLowerCase() !== person.toLowerCase())
+            .map((c) => c.prop)
+        );
+
+        const propOptionsHtml = [
+          `<option value="">-- Unassigned (Pending Draw) --</option>`,
+          ...roomData.props.map((prop) => {
+            const isSelected = claim && claim.prop === prop;
+            const isTakenElsewhere = takenByOthers.has(prop);
+            const label = isTakenElsewhere ? `${prop} (Taken)` : prop;
+            return `<option value="${escapeHtml(prop)}" ${isSelected ? "selected" : ""}>${escapeHtml(label)}</option>`;
+          })
+        ].join("");
+
+        return `
+          <div class="p-3.5 bg-white rounded-2xl border ${claim ? "border-emerald-300" : "border-stone-200"} shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-stone-900 text-sm sm:text-base">
+                  ${idx + 1}. ${escapeHtml(person)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-marigold-400/25 border border-marigold-400/60 text-maroon-950 font-mono font-extrabold text-xs sm:text-sm">
+                  OTP: ${escapeHtml(otp)}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  onclick="copyPersonalOtpInvite('${escapeHtml(person)}', '${escapeHtml(otp)}')"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer"
+                  title="Copy WhatsApp invite message with personal OTP"
+                >
+                  📲 Send OTP
+                </button>
+                ${
+                  claim
+                    ? `<button
+                        onclick="resetSingleClaim('${escapeHtml(claim.id)}', '${escapeHtml(person)}')"
+                        class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold cursor-pointer"
+                        title="Clear this person's draw so they can draw again"
+                      >
+                        Reset
+                      </button>`
+                    : ""
+                }
+              </div>
+            </div>
+
+            <!-- Manual Host Prop Selector -->
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-stone-500 shrink-0">Prop:</label>
+              <select
+                onchange="manuallyAssignProp('${escapeHtml(person)}', this.value)"
+                class="flex-1 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl border ${
+                  claim ? "bg-amber-50/70 border-marigold-400/70 text-maroon-900" : "bg-stone-50 border-stone-300 text-stone-600"
+                } focus:outline-none focus:border-marigold-500 cursor-pointer"
+              >
+                ${propOptionsHtml}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Manually assign, swap, or unassign a person's prop from the Host Dashboard
+    window.manuallyAssignProp = async function (personName, selectedProp) {
+      if (!isHostUnlocked) return;
+
+      const filteredClaims = (roomData.claims || []).filter(
+        (c) => c.name.trim().toLowerCase() !== personName.toLowerCase()
+      );
+
+      let updatedClaims = [...filteredClaims];
+      if (selectedProp) {
+        updatedClaims.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: personName,
+          prop: selectedProp,
+          claimedAt: Date.now()
+        });
+      }
+
+      // Update local state immediately so it works both online and offline
+      roomData.claims = updatedClaims;
+      syncUIWithRoomData();
+
+      if (!currentUser || !db) {
+        showToast(
+          selectedProp
+            ? `Assigned "${selectedProp}" to ${personName}!`
+            : `Cleared ${personName}'s prop.`,
+          "✏️"
+        );
+        return;
+      }
+
+      try {
+        const roomRef = getRoomDocRef(currentRoomId);
+        await setDoc(
+          roomRef,
+          {
+            claims: updatedClaims,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        showToast(
+          selectedProp
+            ? `Saved "${selectedProp}" for ${personName}!`
+            : `Cleared ${personName}'s prop!`,
+          "✅"
+        );
+      } catch (err) {
+        console.error("Manual prop assignment error:", err);
+        showToast("Updated locally, but live sync failed. Check connection.", "⚠️");
+      }
+    };
+
+    window.resetSingleClaim = async function (claimId, personName) {
+      if (!currentUser || !db || !isHostUnlocked) return;
+      try {
+        const roomRef = getRoomDocRef(currentRoomId);
+        const updatedClaims = roomData.claims.filter((c) => c.id !== claimId);
+        await setDoc(
+          roomRef,
+          {
+            claims: updatedClaims,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        showToast(`Reset ${personName}'s draw! They can draw again.`, "🔄");
+      } catch (err) {
+        console.error("Single reset error:", err);
+        showToast("Could not reset that draw. Try again.", "⚠️");
+      }
+    };
+
+    // =========================================================================
+    // COPY & SHARE HELPERS
+    // =========================================================================
+    function copyTextToClipboard(text, successMsg) {
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "📋");
+      } catch (err) {
+        showToast("Could not copy automatically. Please select & copy.", "⚠️");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    window.copyMyResultForWhatsApp = function () {
+      const name = document.getElementById("revealedUserName").textContent;
+      const prop = document.getElementById("revealedPropTitle").textContent;
+      const msg = `🤫 *Maha Milan 2026 Secret Prop Note*\nPerformer: *${name}*\nMy Mystery Prop: *${prop}*\n(At least 60 sec act: Ad, Song, Dance, Atmakatha, or Go Crazy!) 🎬`;
+      copyTextToClipboard(msg, "Copied your secret prop note!");
+    };
+
+    window.copyFullListForWhatsApp = function () {
+      if (roomData.claims.length === 0) {
+        showToast("No props have been drawn yet!", "📋");
+        return;
+      }
+      const lines = roomData.claims.map(
+        (c, idx) => `${idx + 1}. *${c.name}* → *${c.prop}*`
+      );
+      const msg = `🔐 *Maha Milan 2026 — Secret Master Prop List (Host Copy)*\n\n${lines.join("\n")}\n\n_(${roomData.claims.length}/${PARTICIPANTS.length} performers drawn)_`;
+      copyTextToClipboard(msg, "Secret Master List copied!");
+    };
+
+    function getShareableUrl() {
+      const inputEl = document.getElementById("shareUrlInput");
+      if (inputEl && inputEl.value.trim()) {
+        return inputEl.value.trim();
+      }
+      try {
+        const savedCustomUrl = localStorage.getItem("mahamilan_custom_share_url");
+        if (savedCustomUrl && savedCustomUrl.trim()) {
+          return savedCustomUrl.trim();
+        }
+      } catch (e) {}
+
+      try {
+        if (
+          window.location.protocol.startsWith("blob") ||
+          window.location.hostname.includes("googleusercontent.com")
+        ) {
+          return "https://sites.google.com/view/mahamilan2026";
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", currentRoomId);
+        return url.toString();
+      } catch (e) {
+        return "https://sites.google.com/view/mahamilan2026";
+      }
+    }
+
+    window.handleCustomShareUrlInput = function () {
+      const inputEl = document.getElementById("shareUrlInput");
+      if (!inputEl) return;
+      try {
+        localStorage.setItem("mahamilan_custom_share_url", inputEl.value.trim());
+      } catch (e) {}
+    };
+
+    function updateShareUrlField() {
+      const input = document.getElementById("shareUrlInput");
+      if (input && document.activeElement !== input) {
+        input.value = getShareableUrl();
+      }
+    }
+
+    window.copyShareLink = function () {
+      const link = getShareableUrl();
+      const inviteMsg = `🎉 *Maha Milan 2026 Prop Draw* 🎉\nOpen the link, pick your name, and enter your secret 4-digit OTP (shared separately by Shikha) to draw your mystery prop!\n\n👉 ${link}`;
+      copyTextToClipboard(inviteMsg, "Family invite link copied for WhatsApp!");
+    };
+
+    // =========================================================================
+    // TAB NAVIGATION & HOST PROP MANAGEMENT
+    // =========================================================================
+    window.switchTab = function (tabName) {
+      const tabs = {
+        draw: { section: "tabDraw", btn: "tabBtnDraw" },
+        board: { section: "tabBoard", btn: "tabBtnBoard" },
+        host: { section: "tabHost", btn: "tabBtnHost" }
+      };
+
+      for (const [key, ids] of Object.entries(tabs)) {
+        const secEl = document.getElementById(ids.section);
+        const btnEl = document.getElementById(ids.btn);
+        if (!secEl || !btnEl) continue;
+
+        if (key === tabName) {
+          secEl.classList.remove("hidden");
+          btnEl.classList.add("bg-marigold-400", "text-maroon-950", "shadow", "font-bold");
+          btnEl.classList.remove("text-cream-200", "hover:bg-white/10", "font-semibold");
+        } else {
+          secEl.classList.add("hidden");
+          btnEl.classList.remove("bg-marigold-400", "text-maroon-950", "shadow", "font-bold");
+          btnEl.classList.add("text-cream-200", "hover:bg-white/10", "font-semibold");
+        }
+      }
+    };
+
+    window.updateTextareaLineCount = function () {
+      const textarea = document.getElementById("propListTextarea");
+      const badge = document.getElementById("textareaLineCount");
+      if (!textarea || !badge) return;
+      const lines = textarea.value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      badge.textContent = `${lines.length} props`;
+    };
+
+    window.savePropsToRoom = async function () {
+      if (!currentUser || !db || !isHostUnlocked) return;
+      const textarea = document.getElementById("propListTextarea");
+      const rawLines = textarea.value
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const uniqueProps = [...new Set(rawLines)];
+      if (uniqueProps.length < PARTICIPANTS.length) {
+        showToast(`Please keep at least ${PARTICIPANTS.length} props for all 23 performers!`, "⚠️");
+        return;
+      }
+
+      try {
+        const roomRef = getRoomDocRef(currentRoomId);
+        await setDoc(
+          roomRef,
+          {
+            props: uniqueProps,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        showToast(`Saved ${uniqueProps.length} props to Maha Milan 2026!`, "💾");
+      } catch (err) {
+        console.error("Save props error:", err);
+        showToast("Could not save prop list. Try again.", "⚠️");
+      }
+    };
+
+    window.restoreDefaultProps = function () {
+      const textarea = document.getElementById("propListTextarea");
+      if (!textarea) return;
+      textarea.value = DEFAULT_PROPS.join("\n");
+      updateTextareaLineCount();
+      showToast("Restored 30 Maha Milan props. Tap 'Save Prop List' to apply.", "↺");
+    };
+
+    window.showResetConfirmation = function () {
+      document.getElementById("initiateResetBtn").classList.add("hidden");
+      document.getElementById("confirmResetActions").classList.remove("hidden");
+    };
+
+    window.cancelResetConfirmation = function () {
+      document.getElementById("confirmResetActions").classList.add("hidden");
+      document.getElementById("initiateResetBtn").classList.remove("hidden");
+    };
+
+    window.executeResetAllDraws = async function () {
+      if (!currentUser || !db || !isHostUnlocked) return;
+      try {
+        const roomRef = getRoomDocRef(currentRoomId);
+        await setDoc(
+          roomRef,
+          {
+            claims: [],
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        clearLocalDraw();
+        showFormCard();
+        cancelResetConfirmation();
+        showToast("All draws cleared! Everyone can draw fresh props now.", "🗑️");
+      } catch (err) {
+        console.error("Reset all draws error:", err);
+        showToast("Could not reset draws. Try again.", "⚠️");
+      }
+    };
+
+    function setConnectionStatus(state, text) {
+      const dot = document.getElementById("connectionDot");
+      const label = document.getElementById("connectionText");
+      if (label) label.textContent = text;
+      if (!dot) return;
+
+      dot.classList.remove("bg-amber-400", "bg-emerald-400", "bg-red-400", "animate-pulse");
+      if (state === "connected") {
+        dot.classList.add("bg-emerald-400");
+      } else if (state === "error") {
+        dot.classList.add("bg-red-400");
+      } else {
+        dot.classList.add("bg-amber-400", "animate-pulse");
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message, icon = "✨") {
+      const container = document.getElementById("toastContainer");
+      document.getElementById("toastMessage").textContent = message;
+      document.getElementById("toastIcon").textContent = icon;
+
+      container.classList.remove("opacity-0", "-translate-y-4");
+      container.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.remove("opacity-100", "translate-y-0");
+        container.classList.add("opacity-0", "-translate-y-4");
+      }, 3200);
+    }
+
+    function fireCelebrationConfetti() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 75,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors: ["#fbbf24", "#f59e0b", "#ef4444", "#10b981", "#ffffff"]
+        });
+      }
+    }
+
+    document.getElementById("hostPinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        unlockHostPanel();
+      }
+    });
+
+    document.getElementById("personalOtpInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleDrawClick();
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Start app on load
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
